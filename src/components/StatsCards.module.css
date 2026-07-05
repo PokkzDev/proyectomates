@@ -1,0 +1,79 @@
+.statsCards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  transition: border-color var(--transition);
+}
+
+.statCard:hover {
+  border-color: var(--border-light);
+}
+
+.statCardGlow {
+  border-color: rgba(201, 74, 74, 0.4);
+}
+
+.statLabel {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.statValue {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.5px;
+}
+
+.statTrend {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statTrendUp {
+  color: var(--accent-red);
+}
+
+.statTrendDown {
+  color: var(--accent-green);
+}
+
+.statTrendStable {
+  color: var(--text-muted);
+}
+
+.statSubtitle {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .statsCards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .statsCards {
+    grid-template-columns: 1fr;
+  }
+}

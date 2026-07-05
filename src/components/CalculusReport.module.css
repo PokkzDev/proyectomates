@@ -1,0 +1,215 @@
+.calculusReport {
+  margin-bottom: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.header:hover {
+  background: var(--bg-card-hover);
+}
+
+.header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+}
+
+.statusActive {
+  background: rgba(201, 74, 74, 0.1);
+  color: var(--accent-red);
+}
+
+.statusNormal {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.snapshotBadge {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: rgba(74, 143, 231, 0.1);
+  color: var(--accent-blue);
+}
+
+.toggle {
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.collapsed {
+  transform: rotate(-90deg);
+}
+
+.content {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reportSection {
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.reportSection h4 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.classification {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.classLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.classValue {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-secondary);
+}
+
+.classValueClassified {
+  color: var(--accent-red);
+}
+
+.classNote {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: auto;
+  font-style: italic;
+  max-width: 320px;
+}
+
+/* Report tables */
+.reportTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.reportTable td,
+.reportTable th {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.reportTable thead td {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.reportTable tbody td {
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.reportTable tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.reportEmpty {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Report badges */
+.reportBadge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  display: inline-block;
+}
+
+.badgeRed {
+  background: rgba(201, 74, 74, 0.12);
+  color: var(--accent-red);
+}
+
+.badgeGreen {
+  background: rgba(61, 166, 122, 0.12);
+  color: var(--accent-green);
+}
+
+.badgeOrange {
+  background: rgba(212, 154, 62, 0.12);
+  color: var(--accent-orange);
+}
+
+.badgePurple {
+  background: rgba(122, 106, 216, 0.12);
+  color: var(--accent-purple);
+}
+
+@media (max-width: 1024px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .classNote {
+    margin-left: 0;
+    max-width: 100%;
+  }
+
+  .reportTable {
+    display: block;
+    overflow-x: auto;
+  }
+}

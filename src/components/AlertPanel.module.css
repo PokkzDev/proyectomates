@@ -1,0 +1,134 @@
+.alertPanel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.alertCount {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  padding: 2px 8px;
+  border-radius: var(--radius);
+}
+
+.noAlerts {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 16px 0;
+  text-align: center;
+}
+
+.alertList {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.alertItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  transition: background var(--transition);
+  position: relative;
+}
+
+.alertItem:hover {
+  background: var(--bg-card-hover);
+}
+
+.alertWarning {
+  border-color: rgba(212, 154, 62, 0.2);
+}
+
+.alertCritical {
+  border-color: rgba(201, 74, 74, 0.2);
+}
+
+.alertTime {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.alertBadge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.alertWarning .alertBadge {
+  background: rgba(212, 154, 62, 0.12);
+  color: var(--accent-orange);
+}
+
+.alertCritical .alertBadge {
+  background: rgba(201, 74, 74, 0.12);
+  color: var(--accent-red);
+}
+
+.derivativeTag {
+  font-size: 9px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 6px;
+  border-radius: 2px;
+  text-transform: none;
+  flex-shrink: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.alertMessage {
+  font-size: 12px;
+  color: var(--text-primary);
+  flex: 1;
+  line-height: 1.4;
+}
+
+.severityBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  border-radius: 0;
+}
+
+.alertWarning .severityBar {
+  background: var(--accent-orange);
+}
+
+.alertCritical .severityBar {
+  background: var(--accent-red);
+}

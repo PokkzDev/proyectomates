@@ -1,0 +1,177 @@
+.chartContainer {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  height: 580px;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvasWrapper {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 340px;
+  color: var(--text-muted);
+  font-size: 13px;
+  gap: 8px;
+}
+
+/* ===== AXIS SLIDER PANEL ===== */
+.axisSliderPanel {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.axisSliderHeader {
+  margin-bottom: 10px;
+}
+
+.axisSliderLabel {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+}
+
+.axisSliderBody {
+  display: flex;
+  gap: 24px;
+}
+
+.axisSliderGroup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.axisSliderGroupLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axisSliderGroupLabel span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.axisDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.axisSliderAutoBtn {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 9px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.axisSliderAutoBtn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.axisSliderAutoBtnActive {
+  background: rgba(74, 143, 231, 0.1);
+  border-color: rgba(74, 143, 231, 0.4);
+  color: var(--accent-blue);
+}
+
+.axisSliderRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.axisSliderKind {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.axisSlider {
+  flex: 1;
+  height: 3px;
+  appearance: none;
+  background: var(--border-color);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.axisSlider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  border: 2px solid var(--bg-primary);
+  cursor: grab;
+  transition: transform var(--transition);
+}
+
+.axisSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.axisSlider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+.axisSlider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  border: 2px solid var(--bg-primary);
+  cursor: grab;
+}
+
+.axisSliderValue {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: var(--text-primary);
+  width: 52px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .axisSliderBody {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
