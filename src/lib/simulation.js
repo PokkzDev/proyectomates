@@ -13,6 +13,10 @@ export function generateTrafficPoint(type, intensityFactor, time, activeAttack, 
   const k = intensityFactor;
 
   switch (activeAttack) {
+    case 'normal': {
+      const smoothNoise = (Math.random() - 0.5) * 2;
+      return base + smoothNoise;
+    }
     case 'ddos':
       // Exponential ramp-up with botnet wave oscillation
       return base + k * 500 * (1 - Math.exp(-0.2 * t)) + k * 40 * Math.sin(t * 0.7) + noise * 0.5;
@@ -22,12 +26,6 @@ export function generateTrafficPoint(type, intensityFactor, time, activeAttack, 
       const burst = Math.sin(t * 1.3) > 0.7 ? k * 60 : 0;
       const randomProbe = k * 30 * (Math.random() > 0.75 ? Math.random() : 0);
       return base + noise + k * 250 * (t / 30) * (1 + 0.35 * Math.sin(t * 0.9)) + burst + randomProbe;
-
-    case 'bruteforce':
-      // Step function with retry bursts — rapid pulses
-      const burstPhase = Math.floor(t / 3);
-      const burstNoise = (Math.random() - 0.5) * 20;
-      return base + k * 300 + k * 50 * (burstPhase % 2) + burstNoise;
 
     case 'exfiltration':
       // Gradual increase with random large data bursts
@@ -373,10 +371,6 @@ export function autoClassifyAttack(dataPoints) {
   if (maxFirst > 40 && avgFirst > 15 && avgSecond > 5) {
     return 'ddos';
   }
-  // Brute force: step pattern — large first deriv but second deriv oscillates around 0
-  if (maxFirst > 30 && Math.abs(avgSecond) < 15 && firstDerivs.some((v, i) => i > 0 && Math.abs(v - firstDerivs[i - 1]) > 20)) {
-    return 'bruteforce';
-  }
   // Port scan: steady positive first deriv, moderate second deriv
   if (avgFirst > 5 && avgFirst < 25 && Math.abs(avgSecond) < 10) {
     return 'portscan';
@@ -412,16 +406,6 @@ export function getCountermeasure(type) {
       ],
       math: 'f\'(t) constante y positiva → barrido lineal de puertos detectado',
     },
-    bruteforce: {
-      title: 'Mitigación Fuerza Bruta',
-      actions: [
-        'Bloqueo de cuenta tras N intentos fallidos consecutivos',
-        'Implementar CAPTCHA tras 3 intentos incorrectos',
-        'MFA (autenticación de dos factores) obligatoria',
-        'Rate limiting en el endpoint de login',
-      ],
-      math: 'f\'(t) en saltos discretos → patrón de pulsos de intentos de login',
-    },
     exfiltration: {
       title: 'Mitigación Exfiltración de Datos',
       actions: [
@@ -444,13 +428,66 @@ function getAverageInWindow(dataPoints, startTime, endTime, key) {
   return window.reduce((s, p) => s + p[key], 0) / window.length;
 }
 
+// ===== GEOGEBRA FORMULAS =====
+
+export function getGeoGebraFormula(type, intensityFactor, attackElapsed, attackStartTime) {
+  const k = intensityFactor;
+  const t = attackElapsed !== null ? attackElapsed : 0;
+  const t0 = attackStartTime !== null ? attackStartTime : 0;
+
+  const fBase = `f(t) = 50`;
+  const fpBase = `f'(t) = 0`;
+  const fppBase = `f''(t) = 0`;
+
+  if (!type) {
+    return {
+      formula: fBase,
+      firstDerivative: fpBase,
+      secondDerivative: fppBase,
+      description: 'Tráfico base (sin ataque)',
+      k,
+      t,
+      t0,
+    };
+  }
+
+  const formulas = {
+    normal: {
+      formula: `f(t) = 50`,
+      firstDerivative: `f'(t) = 0`,
+      secondDerivative: `f''(t) = 0`,
+      description: `Tráfico normal / baseline (k=${k})`,
+    },
+    ddos: {
+      formula: `f(t) = 50 + ${k}*500*(1 - exp(-0.2*(t-${t0}))) + ${k}*40*sin(0.7*(t-${t0}))`,
+      firstDerivative: `f'(t) = ${k}*100*exp(-0.2*(t-${t0})) + ${k}*28*cos(0.7*(t-${t0}))`,
+      secondDerivative: `f''(t) = -${k}*20*exp(-0.2*(t-${t0})) - ${k}*19.6*sin(0.7*(t-${t0}))`,
+      description: `DDoS — rampa exponencial con oscilación botnet (k=${k}, t₀=${t0})`,
+    },
+    portscan: {
+      formula: `f(t) = 50 + ${k}*250*((t-${t0})/30)*(1 + 0.35*sin(0.9*(t-${t0})))`,
+      firstDerivative: `f'(t) = ${k}*250/30*(1 + 0.35*sin(0.9*(t-${t0})) + 0.315*(t-${t0})*cos(0.9*(t-${t0})))`,
+      secondDerivative: `f''(t) = ${k}*250/30*(0.63*cos(0.9*(t-${t0})) - 0.2772*(t-${t0})*sin(0.9*(t-${t0})) - 0.2835*(t-${t0})*cos(0.9*(t-${t0})))`,
+      description: `Escaneo de puertos — barrido lineal con oscilaciones (k=${k}, t₀=${t0})`,
+    },
+    exfiltration: {
+      formula: `f(t) = 50 + ${k}*200*(t-${t0})/40`,
+      firstDerivative: `f'(t) = ${k}*5`,
+      secondDerivative: `f''(t) = 0`,
+      description: `Exfiltración de datos — crecimiento gradual (k=${k}, t₀=${t0})`,
+    },
+  };
+
+  const f = formulas[type] || formulas.ddos;
+  return { ...f, k, t, t0 };
+}
+
 // ===== LABELS & UNITS =====
 
 export function getMetricLabel(type) {
   const labels = {
     ddos: 'Conexiones/seg',
     portscan: 'Conexiones/seg',
-    bruteforce: 'Logins fallidos/min',
     exfiltration: 'Bytes salientes/seg',
   };
   return labels[type] || 'Métrica';
@@ -460,7 +497,6 @@ export function getUnit(type) {
   const units = {
     ddos: 'conexiones/s',
     portscan: 'conexiones/s',
-    bruteforce: 'logins/min',
     exfiltration: 'bytes/s',
   };
   return units[type] || 'unidades';
@@ -477,9 +513,9 @@ export function intensityToFactor(intensity) {
 
 export function getAttackLabel(type) {
   const labels = {
+    normal: 'Normal (Baseline)',
     ddos: 'DDoS',
     portscan: 'Escaneo de Puertos',
-    bruteforce: 'Fuerza Bruta',
     exfiltration: 'Exfiltración',
   };
   return labels[type] || '';
@@ -487,9 +523,9 @@ export function getAttackLabel(type) {
 
 export function getAttackDescription(type) {
   const descriptions = {
+    normal: 'Tráfico base sin anomalías — derivadas cercanas a cero',
     ddos: 'Inundación masiva de conexiones — la derivada primera muestra un pico vertical',
     portscan: 'Barrido secuencial de puertos — aumento gradual con oscilaciones',
-    bruteforce: 'Intentos masivos de login — saltos abruptos en la métrica',
     exfiltration: 'Fuga de datos — incremento gradual con ráfagas aleatorias',
   };
   return descriptions[type] || '';

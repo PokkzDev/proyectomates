@@ -49,6 +49,12 @@
   background: rgba(201, 74, 74, 0.08);
 }
 
+.statusPaused {
+  color: var(--accent-yellow);
+  border-color: var(--accent-yellow);
+  background: rgba(245, 158, 11, 0.08);
+}
+
 .statusInactive {
   color: var(--text-muted);
   border-color: var(--border-light);

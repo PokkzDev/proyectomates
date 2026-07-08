@@ -3,13 +3,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import TabBar from '@/components/TabBar';
 import Controls from '@/components/Controls';
-import MetricChart from '@/components/MetricChart';
+import SingleAxisChart from '@/components/SingleAxisChart';
 import StatsCards from '@/components/StatsCards';
 import DerivativeInfo from '@/components/DerivativeInfo';
 import MathExplainer from '@/components/MathExplainer';
 import AlertPanel from '@/components/AlertPanel';
 import CalculusReport from '@/components/CalculusReport';
-import { generateTrafficPoint, calculateFirstDerivative, calculateSecondDerivative, checkAlerts, intensityToFactor, getAttackLabel, getAttackDescription, getCountermeasure } from '@/lib/simulation';
+import { generateTrafficPoint, calculateFirstDerivative, calculateSecondDerivative, checkAlerts, intensityToFactor, getAttackLabel, getAttackDescription, getCountermeasure, getGeoGebraFormula } from '@/lib/simulation';
 import styles from './page.module.css';
 import ui from '@/styles/ui.module.css';
 
@@ -19,11 +19,11 @@ export default function Dashboard() {
   const [duration, setDuration] = useState(10);
   const [intensity, setIntensity] = useState('medium');
   const [selectedAttack, setSelectedAttack] = useState('ddos');
-  const [currentView, setCurrentView] = useState('overview');
   const [dataPoints, setDataPoints] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [activeAttack, setActiveAttack] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [attackStartTime, setAttackStartTime] = useState(null);
   const [reportSnapshot, setReportSnapshot] = useState(null);
 
@@ -118,42 +118,38 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning || isPaused) return;
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [isRunning, tick]);
+  }, [isRunning, isPaused, tick]);
 
-  const status = dataPoints.length > 0
-    ? (activeAttack || Math.abs(dataPoints[dataPoints.length - 1]?.firstDerivative || 0) > 25)
-      ? 'anomaly'
-      : 'normal'
-    : 'inactive';
+  const status = isPaused
+    ? 'paused'
+      : dataPoints.length > 0
+        ? (activeAttack && activeAttack !== 'normal' || Math.abs(dataPoints[dataPoints.length - 1]?.firstDerivative || 0) > 25)
+          ? 'anomaly'
+          : 'normal'
+        : 'inactive';
 
   const statusLabel = {
     anomaly: 'Anomalía detectada',
     normal: 'Normal',
+    paused: 'En pausa',
     inactive: 'Inactivo',
   };
 
   const statusClass = {
     anomaly: styles.statusAnomaly,
     normal: styles.statusNormal,
+    paused: styles.statusPaused,
     inactive: styles.statusInactive,
   };
 
   const attackTypes = [
+    { value: 'normal', label: 'Normal (Baseline)', desc: 'Tráfico base sin anomalías' },
     { value: 'ddos', label: 'DDoS', desc: 'Inundación masiva de tráfico' },
     { value: 'portscan', label: 'Escaneo de Puertos', desc: 'Barrido secuencial de puertos' },
-    { value: 'bruteforce', label: 'Fuerza Bruta', desc: 'Intentos masivos de login' },
     { value: 'exfiltration', label: 'Exfiltración de Datos', desc: 'Fuga de datos saliente' },
-  ];
-
-  const views = [
-    { value: 'overview', label: 'Resumen' },
-    { value: 'acceleration', label: 'Aceleración' },
-    { value: 'thresholds', label: 'Umbrales' },
-    { value: 'analysis', label: 'Análisis Cálculo' },
-    { value: 'full', label: 'Completa' },
   ];
 
   const isAttackActive = activeAttack !== null;
@@ -164,12 +160,22 @@ export default function Dashboard() {
     triggerAttack();
   }, [triggerAttack]);
 
+  const handleToggleRunning = useCallback(() => {
+    setIsRunning((prev) => {
+      if (prev) {
+        setIsPaused(false);
+      }
+      return !prev;
+    });
+  }, []);
+
   const handleGenerateReport = useCallback(() => {
     setReportSnapshot({ dataPoints: [...dataPoints], time: elapsedTime });
   }, [dataPoints, elapsedTime]);
 
   const handleClear = useCallback(() => {
     setIsRunning(false);
+    setIsPaused(false);
     setDataPoints([]);
     setAlerts([]);
     setElapsedTime(0);
@@ -202,7 +208,9 @@ export default function Dashboard() {
 
       <Controls
         isRunning={isRunning}
-        setIsRunning={setIsRunning}
+        onToggleRunning={handleToggleRunning}
+        isPaused={isPaused}
+        setIsPaused={setIsPaused}
         onClear={handleClear}
       />
 
@@ -301,30 +309,52 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className={styles.sectionBar}>
-        <span className={styles.sectionBarLabel}>Vista de análisis</span>
-        <div className={styles.sectionBarDivider} />
-        <div className={styles.sectionBarButtons}>
-          {views.map((v) => (
-            <button
-              key={v.value}
-              className={`${ui.viewBtn} ${currentView === v.value ? ui.viewBtnActive : ''}`}
-              onClick={() => setCurrentView(v.value)}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <StatsCards dataPoints={dataPoints} activeAttack={activeAttack} />
 
-      <MetricChart
-        dataPoints={dataPoints}
-        view={currentView}
-        activeAttack={activeAttack}
-        attackStartTime={attackStartTime}
-      />
+      {(() => {
+        const formulas = getGeoGebraFormula(
+          selectedAttack,
+          intensityToFactor(intensity),
+          activeAttack && attackStartTime !== null ? elapsedTime - attackStartTime : null,
+          attackStartTime
+        );
+        return (
+          <>
+            <SingleAxisChart
+              dataPoints={dataPoints}
+              label="f(t) — Tasa Actual"
+              dataKey="metric"
+              color="#4a8fe7"
+              activeAttack={activeAttack}
+              attackStartTime={attackStartTime}
+              unit="unidades"
+              geogebraFormula={formulas.formula}
+            />
+
+            <SingleAxisChart
+              dataPoints={dataPoints}
+              label="f'(t) — 1ra Derivada"
+              dataKey="firstDerivative"
+              color="#d49a3e"
+              activeAttack={activeAttack}
+              attackStartTime={attackStartTime}
+              unit="unidades/s"
+              geogebraFormula={formulas.firstDerivative}
+            />
+
+            <SingleAxisChart
+              dataPoints={dataPoints}
+              label="f''(t) — 2da Derivada"
+              dataKey="secondDerivative"
+              color="#3da67a"
+              activeAttack={activeAttack}
+              attackStartTime={attackStartTime}
+              unit="unidades/s²"
+              geogebraFormula={formulas.secondDerivative}
+            />
+          </>
+        );
+      })()}
 
       <AlertPanel alerts={alerts} />
     </div>

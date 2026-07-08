@@ -1,0 +1,127 @@
+.chartContainer {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.canvasWrapper {
+  height: 200px;
+  position: relative;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.axisControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.axisLabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.btnMinus,
+.btnPlus,
+.btnAuto {
+  padding: 4px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.btnMinus {
+  background: var(--bg-input);
+  color: var(--accent-red);
+}
+
+.btnMinus:hover {
+  background: rgba(201, 74, 74, 0.1);
+  border-color: var(--accent-red);
+}
+
+.btnPlus {
+  background: var(--bg-input);
+  color: var(--accent-green);
+}
+
+.btnPlus:hover {
+  background: rgba(61, 166, 122, 0.1);
+  border-color: var(--accent-green);
+}
+
+.btnAuto {
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+
+.btnAuto:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.btnAutoActive {
+  background: rgba(74, 143, 231, 0.1);
+  border-color: rgba(74, 143, 231, 0.4);
+  color: var(--accent-blue);
+}
+
+.formulaRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.formulaText {
+  flex: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyBtn {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.copyBtn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--accent-blue);
+}
